@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Home - MedRecords{% endblock %}
+{% block content %}
+<div class="card p-4">
+  <h2 class="mb-2">Welcome to Medical Records Portal</h2>
+  <p class="small-muted">Store and share medical documents securely. Patient-controlled approvals.</p>
+  <p class="mt-3">
+    <a class="btn btn-primary" href="{{ url_for('register') }}">Register</a>
+    <a class="btn btn-outline-primary" href="{{ url_for('login') }}">Login</a>
+  </p>
+</div>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Records{% endblock %}
+{% block content %}
+<div class="card p-3">
+  <h4>Records for Patient id {{ patient_id }}</h4>
+  <table class="table table-sm">
+    <thead><tr><th>Title</th><th>Uploaded</th><th></th></tr></thead>
+    <tbody>
+      {% for r in records %}
+        <tr>
+          <td>{{ r.title }}</td>
+          <td>{{ r.created_at }}</td>
+          <td><a class="btn btn-sm btn-outline-secondary" href="{{ url_for('uploaded_file', filename=r.filename) }}">Download</a></td>
+        </tr>
+      {% else %}
+        <tr><td colspan="3">No records</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Patient Dashboard{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <h3>Patient Dashboard — {{ current_user.name }}</h3>
+    <p class="small-muted">ID: {{ current_user.id }}</p>
+  </div>
+  <div>
+    <a class="btn btn-sm btn-outline-primary" href="{{ url_for('profile') }}">Edit Profile</a>
+    <a class="btn btn-sm btn-primary" href="{{ url_for('upload') }}">Upload Record</a>
+  </div>
+</div>
+
+<div class="card mb-3 p-3">
+  <h5>Your Records</h5>
+  <table class="table table-sm">
+    <thead><tr><th>Title</th><th>Uploaded</th><th></th></tr></thead>
+    <tbody>
+      {% for r in records %}
+        <tr>
+  <td>{{ r.title }}</td>
+  <td>{{ r.created_at }}</td>
+  <td>
+    <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('uploaded_file', filename=r.filename) }}">Download</a>
+    <form method="post" action="{{ url_for('delete_record', rec_id=r.id) }}" style="display:inline" onsubmit="return confirm('Delete this file?');">
+      <button class="btn btn-sm btn-danger">Delete</button>
+    </form>
+  </td>
+</tr>
+      {% else %}
+        <tr><td colspan="3">No records yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="card p-3">
+  <h5>Access Requests</h5>
+  <ul class="list-group">
+    {% for req in requests %}
+      <li class="list-group-item d-flex justify-content-between align-items-center">
+        Doctor ID: {{ req.doctor_id }} — {{ req.status }}
+        {% if req.status == 'pending' %}
+          <div>
+            <form method="post" action="{{ url_for('access_decide', req_id=req.id, action='approve') }}" style="display:inline">
+              <button class="btn btn-sm btn-success">Approve</button>
+            </form>
+            <form method="post" action="{{ url_for('access_decide', req_id=req.id, action='deny') }}" style="display:inline">
+              <button class="btn btn-sm btn-danger">Deny</button>
+            </form>
+          </div>
+        {% endif %}
+      </li>
+    {% else %}
+      <li class="list-group-item">No requests</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endblock %}

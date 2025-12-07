@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Profile{% endblock %}
+{% block content %}
+<div class="card p-4">
+  <h4>Your Profile</h4>
+  {% with messages = get_flashed_messages() %}
+    {% if messages %}<div class="alert alert-success">{{ messages[0] }}</div>{% endif %}
+  {% endwith %}
+  <form method="post" enctype="multipart/form-data">
+    <div class="mb-2"><input class="form-control" name="name" value="{{ current_user.name }}"></div>
+    <div class="mb-2"><input class="form-control" value="{{ current_user.email }}" disabled></div>
+    <div class="mb-2"><input class="form-control" name="phone" value="{{ current_user.phone or '' }}" placeholder="Phone"></div>
+    <div class="mb-2">
+      <select class="form-select" name="gender">
+        <option value="">--Select--</option>
+        <option value="Male" {% if current_user.gender=='Male' %}selected{% endif %}>Male</option>
+        <option value="Female" {% if current_user.gender=='Female' %}selected{% endif %}>Female</option>
+        <option value="Other" {% if current_user.gender=='Other' %}selected{% endif %}>Other</option>
+      </select>
+    </div>
+    <div class="mb-2">DOB: <input class="form-control" type="date" name="dob" value="{{ current_user.dob or '' }}"></div>
+    <div class="mb-2"><textarea class="form-control" name="address" rows="3">{{ current_user.address or '' }}</textarea></div>
+
+    <div class="mb-2">
+      {% if current_user.profile_pic %}
+        <img class="profile-img" src="{{ url_for('profile_pic', filename=current_user.profile_pic) }}" width="120"><br>
+      {% endif %}
+      <label class="form-label">Change profile photo</label>
+      <input class="form-control" type="file" name="profile_pic">
+    </div>
+
+    <button class="btn btn-success" type="submit">Save Profile</button>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Doctor Dashboard{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3>Doctor Dashboard — {{ current_user.name }}</h3>
+  <p class="small-muted">ID: {{ current_user.id }}</p>
+</div>
+
+<div class="card mb-3 p-3">
+  <h5>Pending Requests</h5>
+  <ul class="list-group">
+    {% for p in pending %}
+      <li class="list-group-item">Patient id {{ p.patient_id }} - Pending</li>
+    {% else %}
+      <li class="list-group-item">No pending requests</li>
+    {% endfor %}
+  </ul>
+</div>
+
+<div class="card mb-3 p-3">
+  <h5>Approved Patients</h5>
+  <ul class="list-group">
+    {% for a in approved %}
+      <li class="list-group-item d-flex justify-content-between align-items-center">
+        Patient id {{ a.patient_id }}
+        <a class="btn btn-sm btn-outline-primary" href="{{ url_for('view_records', patient_id=a.patient_id) }}">View Records</a>
+      </li>
+    {% else %}
+      <li class="list-group-item">No approved patients</li>
+    {% endfor %}
+  </ul>
+</div>
+
+<div class="card p-3">
+  <h5>Find Patients</h5>
+  <input id="search_q" class="form-control" placeholder="Type name or email">
+  <button class="btn btn-sm btn-primary mt-2" onclick="doSearch()">Search</button>
+  <div id="search_results" class="mt-2"></div>
+</div>
+
+{% block scripts %}
+<script>
+async function doSearch(){
+  const q = document.getElementById('search_q').value.trim();
+  if(!q){ alert('Type name or email'); return; }
+  const res = await fetch('/search_patients?q=' + encodeURIComponent(q));
+  const list = await res.json();
+  const container = document.getElementById('search_results');
+  container.innerHTML = '';
+  if(!list.length){ container.innerText = 'No patients found.'; return; }
+  const ul = document.createElement('ul'); ul.className = 'list-group';
+  list.forEach(p => {
+    const li = document.createElement('li'); li.className = 'list-group-item d-flex justify-content-between align-items-center';
+    li.innerHTML = `<div>${p.name} (${p.email}) — ID: ${p.id}</div>
+      <button class="btn btn-sm btn-primary" onclick="requestAccess(${p.id})">Request</button>`;
+    ul.appendChild(li);
+  });
+  container.appendChild(ul);
+}
+function requestAccess(id){
+  fetch('/request_access/' + id, {method:'POST'}).then(()=> { alert('Request sent'); location.reload(); });
+}
+</script>
+{% endblock %}
+{% endblock %}
